@@ -1,0 +1,32 @@
+# Modèle de workflow (tâche 3) : copiez ce fichier dans .github/workflows/ci.yml,
+# puis remplacez les 5 trous ____________ numérotés (1) à (5).
+name: cliniscan-ci
+on: ____________                 # (1) déclencheur : chaque push
+permissions:
+  contents: write                # commenter un commit
+  pull-requests: write           # commenter une pull request
+jobs:
+  train:
+    runs-on: ____________        # (2) machine Ubuntu fournie par GitHub
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "____"   # (3) même version qu'en local
+      - uses: iterative/setup-cml@v2
+      - name: Install, data, tests, train
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python make_data.py --version 1
+          python -m pytest -q
+          python src/train.py
+      - name: Report
+        env:
+          REPO_TOKEN: ${{ secrets.____________ }}   # (4) jeton créé par GitHub
+        run: |
+          echo "## CliniScan : métriques (classe positive = maligne)" > report.md
+          echo '```' >> report.md
+          cat artifacts/metrics.txt >> report.md
+          echo '```' >> report.md
+          ____________ report.md          # (5) publier le rapport avec CML
